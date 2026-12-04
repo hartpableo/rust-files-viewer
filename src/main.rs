@@ -31,7 +31,7 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
         // }
 
         let metadata = fs::metadata(&path)?;
-        println!("File size: {} bytes", metadata.len());
+        println!("File size: {}", format_bytes(metadata.len()));
         println!("Is a file: {}", metadata.is_file());
         println!("Is a directory: {}", metadata.is_dir());
         println!("Read-only: {}", metadata.permissions().readonly());
@@ -56,5 +56,28 @@ impl Config {
         Ok(Config {
             directory: String::from(&args[1]),
         })
+    }
+}
+
+fn format_bytes(bytes: u64) -> String {
+    const UNITS: [&str; 6] = ["B", "KB", "MB", "GB", "TB", "PB"];
+    const THRESHOLD: f64 = 1000.0; // Use 1024.0 for binary units (KiB, MiB, GiB)
+
+    if bytes == 0 {
+        return "0 B".to_string();
+    }
+
+    let mut size = bytes as f64;
+    let mut unit_index = 0;
+
+    while size >= THRESHOLD && unit_index < UNITS.len() - 1 {
+        size /= THRESHOLD;
+        unit_index += 1;
+    }
+
+    if unit_index == 0 {
+        format!("{} {}", bytes, UNITS[0])
+    } else {
+        format!("{:.2} {}", size, UNITS[unit_index])
     }
 }
