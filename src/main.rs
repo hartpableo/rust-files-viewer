@@ -1,8 +1,8 @@
 use std::{env, fs, process};
 use std::error::Error;
+use chrono::{DateTime, Local};
 
 /// A program that takes all files in a given directory and displays their metadata in an easy format
-/// @todo: read: https://doc.rust-lang.org/std/fs/struct.Metadata.html
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -22,21 +22,19 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
         let entry = entry?;
         let path = entry.path();
 
-        // Complain if provided arg is not a file
-        if !path.is_file() {
-            return Err(format!("{:?} is not a file", path).into());
+        let metadata = fs::metadata(&path)?;
+
+        // Skip if not a file
+        if !metadata.is_file() {
+            // return Err(format!("{:?} is not a file", path).into());
+            continue;
         }
 
-        // else if path.is_dir() && recursive && current_level < 2 {
-        // }
-
-        let metadata = fs::metadata(&path)?;
+        println!("\n===== {} =====", path.display());
         println!("File size: {}", format_bytes(metadata.len()));
-        println!("Is a file: {}", metadata.is_file());
-        println!("Is a directory: {}", metadata.is_dir());
-        println!("Read-only: {}", metadata.permissions().readonly());
         if let Ok(modified) = metadata.modified() {
-            println!("Last modified: {:?}", modified);
+            let modified_datetime: DateTime<Local> = modified.into();
+            println!("Last modified: {}", modified_datetime.format("%d-%m-%Y %I:%M:%S %p"));
         }
     }
 
